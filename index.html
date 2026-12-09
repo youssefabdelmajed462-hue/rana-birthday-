@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Little Surprise for Rana</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Pacifico&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --pink: #ff5ca8;
+      --pink-dark: #e03e8b;
+      --pink-soft: #ffe6f2;
+      --bg-main: #fff5fa;
+      --card-bg: #ffffff;
+      --text-dark: #2b1b24;
+      --text-muted: #6e5563;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: linear-gradient(160deg, #ffeef6 0%, #f7eaff 50%, #fff6ea 100%);
+      color: var(--text-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      transition: background 0.9s ease, color 0.9s ease;
+    }
+
+    body.lights-off {
+      background: #0b0711 !important;
+      color: #ffffff !important;
+    }
+
+    .floating-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 50;
+    }
+
+    .pop-particle {
+      position: fixed;
+      font-size: 22px;
+      pointer-events: none;
+      z-index: 90;
+      animation: particleFly 1.25s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+    }
+
+    @keyframes particleFly {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.5) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.35) rotate(var(--rot));
+      }
+    }
+
+    .screen {
+      display: none;
+      min-height: 100vh;
+      width: 100%;
+      padding: 24px 16px 60px;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      position: relative;
+      z-index: 10;
+    }
+
+    .screen.active {
+      display: flex;
+      animation: screenFade 0.45s ease;
+    }
+
+    @keyframes screenFade {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 1. شاشة الباسورد */
+    .pass-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      padding-top: 18px;
+    }
+
+    .jagged-paper {
+      background: #fbf7f2;
+      border-radius: 10px;
+      padding: 36px 24px 32px;
+      box-shadow: 0 18px 40px rgba(214, 77, 141, 0.16);
+      border: 2px solid #ffd6ea;
+      text-align: center;
+      position: relative;
+      direction: ltr;
+    }
+
+    .jagged-paper::before {
+      content: "🎀";
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 28px;
+    }
+
+    .deco {
+      position: absolute;
+      font-size: 28px;
+      user-select: none;
+      filter: drop-shadow(0 4px 8px rgba(255, 92, 168, 0.25));
+    }
+
+    .deco.tl { top: 4px; left: -8px; transform: rotate(-18deg); }
+    .deco.tr { top: 10px; right: -4px; font-size: 22px; }
+    .deco.bl { bottom: -10px; left: -6px; font-size: 26px; }
+    .deco.br { bottom: -8px; right: -6px; transform: rotate(16deg); }
+
+    .little-surprise {
+      font-size: 13px;
+      letter-spacing: 3px;
+      color: #6b5b63;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .for-rana {
+      font-family: 'Pacifico', cursive;
+      font-size: 40px;
+      color: #ff4fa3;
+      line-height: 1.25;
+      margin-bottom: 24px;
+    }
+
+    .pass-input {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 999px;
+      border: 2.5px solid #ff9ec9;
+      background: #fff;
+      font-size: 17px;
+      text-align: center;
+      outline: none;
+      color: #2b1b24;
+      margin-bottom: 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .pass-input:focus {
+      border-color: var(--pink);
+      box-shadow: 0 0 0 4px rgba(255, 92, 168, 0.16);
+    }
+
+    .open-btn {
+      width: 100%;
+      padding: 13px 20px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff69b4, #ff3d9a);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(255, 61, 154, 0.32);
+      transition: transform 0.15s ease;
+    }
+
+    .open-btn:active {
+      transform: scale(0.97);
+    }
+
+    .error-msg {
+      margin-top: 10px;
+      min-height: 22px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #d6285a;
+    }
+
+    /* 2. شاشة الكويز */
+    .quiz-card {
+      width: 100%;
+      max-width: 430px;
+      background: #fff;
+      border-radius: 26px;
+      padding: 28px 20px;
+      box-shadow: 0 16px 38px rgba(120, 45, 90, 0.12);
+      border: 1.5px solid #f7dce9;
+      text-align: center;
+    }
+
+    .quiz-title-en {
+      font-family: 'Pacifico', cursive;
+      font-size: 30px;
+      color: #5a1836;
+      direction: ltr;
+    }
+
+    .quiz-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin: 6px 0 22px;
+      font-weight: 600;
+    }
+
+    .quiz-q {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 16px;
+      color: #2b1b24;
+    }
+
+    .option-btn {
+      width: 100%;
+      padding: 14px 18px;
+      margin-bottom: 12px;
+      border-radius: 16px;
+      border: 2px solid #f0dbe5;
+      background: #fff9fc;
+      font-family: 'Cairo', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: #2b1b24;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.2s ease;
+    }
+
+    .option-btn:hover {
+      border-color: var(--pink);
+      background: #fff0f7;
+    }
+
+    .quiz-alert {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #ffe5ea;
+      color: #b5122c;
+      font-weight: 800;
+      font-size: 16px;
+      display: none;
+    }
+
+    .quiz-alert.show {
+      display: block;
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      75% { transform: translateX(7px); }
+    }
+
+    /* 3. شاشة الـ 17 بالونة */
+    .balloons-screen {
+      background: linear-gradient(180deg, #cfe8fa 0%, #eaf5ff 100%);
+      border-radius: 28px;
+      max-width: 440px;
+      margin: auto;
+      min-height: 88vh;
+      box-shadow: 0 18px 40px rgba(45, 95, 140, 0.14);
+    }
+
+    .creative-heading {
+      text-align: center;
+      margin-bottom: 14px;
+      padding: 0 8px;
+    }
+
+    .creative-heading h2 {
+      font-size: 21px;
+      font-weight: 800;
+      color: #1c3d5a;
+      line-height: 1.5;
+    }
+
+    .creative-heading p {
+      font-size: 14px;
+      color: #466987;
+      margin-top: 4px;
+      font-weight: 700;
+    }
+
+    .balloon-stage {
+      width: 100%;
+      flex: 1;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .balloon-item {
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      user-select: none;
+      animation: floatBalloon 2.2s ease-in-out infinite;
+      transition: transform 0.15s ease;
+    }
+
+    .balloon-item:active {
+      transform: scale(0.93);
+    }
+
+    @keyframes floatBalloon {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .balloon-body {
+      width: 118px;
+      height: 142px;
+      border-radius: 50% 50% 46% 46% / 55% 55% 42% 42%;
+      background: radial-gradient(circle at 32% 28%, #ff9aa9 0%, #f26478 65%, #d9485e 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 40px;
+      font-weight: 800;
+      box-shadow: inset -10px -12px 20px rgba(140, 20, 40, 0.22), 0 12px 24px rgba(217, 72, 94, 0.28);
+      position: relative;
+    }
+
+    .balloon-body::after {
+      content: "";
+      position: absolute;
+      bottom: -7px;
+      width: 14px;
+      height: 10px;
+      background: #e35368;
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+    }
+
+    .balloon-string {
+      width: 2px;
+      height: 95px;
+      background: rgba(90, 115, 138, 0.55);
+      margin-top: 6px;
+    }
+
+    /* 4. شاشة 1/1 اليوم هو يومك */
+    .day-card-wrap {
+      width: 100%;
+      max-width: 390px;
+      text-align: center;
+    }
+
+    .top-teary {
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+
+    .day-card {
+      background: #f4f3ef;
+      border-radius: 26px;
+      padding: 34px 22px 28px;
+      box-shadow: 0 18px 36px rgba(95, 45, 95, 0.16);
+    }
+
+    .twin-balloons {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 24px;
+      direction: ltr;
+    }
+
+    .mini-balloon-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .mini-balloon {
+      width: 72px;
+      height: 88px;
+      border-radius: 50% 50% 45% 45%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 32px;
+      font-weight: 800;
+    }
+
+    .mini-balloon.blue {
+      background: #a5c7e8;
+      margin-top: 10px;
+    }
+
+    .mini-balloon.coral {
+      background: #f06d7d;
+    }
+
+    .mini-string {
+      width: 2px;
+      height: 58px;
+      background: #c8c4bc;
+    }
+
+    .day-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: #2f2c28;
+      line-height: 1.45;
+      margin-bottom: 22px;
+    }
+
+    .continue-btn {
+      background: #6c9646;
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 34px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(108, 150, 70, 0.3);
+      transition: transform 0.15s ease;
+    }
+
+    .continue-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* 5. شاشة صورتها والرسالة */
+    .letter-card {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 18px 40px rgba(160, 50, 110, 0.15);
+      border: 2px solid #ffd8eb;
+      text-align: center;
+    }
+
+    .rana-photo-frame {
+      width: 220px;
+      height: 270px;
+      margin: 0 auto 18px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 4px solid #ffe3f1;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+      background: #f7eef3;
+    }
+
+    .rana-photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: contrast(1.06) saturate(1.08) brightness(1.03);
+    }
+
+    .birthday-message {
+      font-size: 17px;
+      line-height: 1.85;
+      font-weight: 700;
+      color: #2e1c26;
+      background: #fff7fb;
+      padding: 18px 16px;
+      border-radius: 18px;
+      border: 1px dashed #ff9ec9;
+      margin-bottom: 20px;
+    }
+
+    .next-pink-btn {
+      width: 100%;
+      padding: 13px 20px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ff5ca8, #d93882);
+      color: #fff;
+      font-family: 'Cairo', sans-serif;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(217, 56, 130, 0.28);
+    }
+
+    /* 6. الصفحة الخاصة بيكم */
+    .our-page-wrap {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .counter-box {
+      background: linear-gradient(145deg, #4b1526, #2a0a14);
+      color: #fff;
+      border-radius: 26px;
+      padding: 24px 16px;
+      text-align: center;
+      box-shadow: 0 16px 34px rgba(42, 10, 20, 0.28);
+    }
+
+    .counter-box h3 {
+      font-size: 21px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .counter-date {
+      font-size: 15px;
+      letter-spacing: 1.5px;
+      color: #ffd0de;
+      margin-bottom: 18px;
+      direction: ltr;
+    }
+
+    .counter-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .time-cell {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 12px 4px;
+    }
+
+    .time-num {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #fff;
+    }
+
+    .time-label {
+      font-size: 12px;
+      color: #f4c6d4;
+      margin-top: 4px;
+      font-weight: 700;
+    }
+
+    .counter-footer {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffe3ec;
+    }
+
+    /* كارت البيتزا */
+    .pizza-section {
+      background: #141115;
+      border-radius: 24px;
+      padding: 22px 16px;
+      text-align: center;
+      color: #fff;
+      box-shadow: 0 14px 30px rgba(20, 17, 21, 0.24);
+    }
+
+    .pizza-card-closed {
+      width: 150px;
+      height: 150px;
+      margin: 0 auto;
+      border-radius: 24px;
+      background: #1f1b20;
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 52px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      transition: transform 0.2s ease;
+    }
+
+    .pizza-card-closed:hover {
+      transform: scale(1.04);
+    }
+
+    .pizza-revealed {
+      display: none;
+      animation: screenFade 0.4s ease;
+    }
+
+    .pizza-revealed.show {
+      display: block;
+    }
+
+    .pizza-revealed img {
+      width: 100%;
+      max-height: 290px;
+      object-fit: cover;
+      border-radius: 18px;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      margin-bottom: 12px;
+    }
+
+    .pizza-caption {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffe8b3;
+    }
+
+    /* ألبوم ببجي */
+    .memories-album {
+      background: linear-gradient(180deg, #9f7993 0%, #86617b 100%);
+      border-radius: 24px;
+      padding: 24px 16px;
+      position: relative;
+      box-shadow: 0 16px 34px rgba(105, 68, 95, 0.25);
+      border: 6px solid #e6d3e1;
+    }
+
+    .album-emoji-title {
+      text-align: center;
+      font-size: 34px;
+      margin-bottom: 18px;
+      letter-spacing: 4px;
+    }
+
+    .polaroid-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .polaroid {
+      background: #fff;
+      padding: 10px 10px 16px;
+      border-radius: 6px;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.25);
+    }
+
+    .polaroid:nth-child(odd) {
+      transform: rotate(-1.5deg);
+    }
+
+    .polaroid:nth-child(even) {
+      transform: rotate(1.5deg);
+    }
+
+    .polaroid img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      border-radius: 4px;
+      display: block;
+    }
+
+    /* نوتة صورة يوسف وهو طفل */
+    .note-card {
+      background: #fffdf2;
+      border-radius: 8px;
+      padding: 34px 18px 22px;
+      position: relative;
+      text-align: center;
+      box-shadow: 0 14px 30px rgba(50, 35, 20, 0.2);
+      border: 1px solid #efe4bd;
+    }
+
+    .red-pin {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ff6b6b, #c9182b);
+      box-shadow: 0 6px 12px rgba(201, 24, 43, 0.45);
+    }
+
+    .note-photo-box {
+      width: 210px;
+      height: 250px;
+      margin: 0 auto 14px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 3px solid #f0e5c8;
+    }
+
+    .note-photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .note-text {
+      font-size: 17px;
+      font-weight: 800;
+      color: #2e2219;
+      line-height: 1.6;
+    }
+
+    /* 7. شاشة التورتة والخاتمة */
+    .cake-box {
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      padding: 20px 12px;
+    }
+
+    .cake-instruction {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 28px;
+      color: #4a1c36;
+    }
+
+    .cake-visual {
+      position: relative;
+      width: 230px;
+      margin: 0 auto 24px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .candles-row {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 14px;
+      margin-bottom: 4px;
+    }
+
+    .candle {
+      width: 14px;
+      height: 46px;
+      background: repeating-linear-gradient(45deg, #ff7eb6, #ff7eb6 6px, #fff 6px, #fff 12px);
+      border-radius: 4px;
+      position: relative;
+    }
+
+    .candle.num17 {
+      width: auto;
+      height: auto;
+      background: none;
+      font-size: 28px;
+      font-weight: 800;
+      color: #ff3b8d;
+      padding: 0 4px;
+    }
+
+    .flame {
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 20px;
+      background: radial-gradient(circle, #fff799 20%, #ff9d00 70%, transparent 100%);
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      animation: flicker 0.25s infinite alternate;
+    }
+
+    .candles-row.blown .flame {
+      display: none;
+    }
+
+    @keyframes flicker {
+      from { transform: translateX(-50%) scale(0.95) rotate(-3deg); }
+      to { transform: translateX(-50%) scale(1.08) rotate(3deg); }
+    }
+
+    .cake-tier-top {
+      width: 175px;
+      height: 62px;
+      margin: 0 auto;
+      background: #ffb3d4;
+      border-radius: 16px 16px 6px 6px;
+      border-bottom: 6px solid #ff77b2;
+    }
+
+    .cake-tier-bottom {
+      width: 220px;
+      height: 76px;
+      margin: 0 auto;
+      background: #ff8ec0;
+      border-radius: 10px 10px 18px 18px;
+      box-shadow: 0 12px 24px rgba(255, 92, 168, 0.25);
+    }
+
+    .final-celebration {
+      display: none;
+      text-align: center;
+      position: relative;
+      z-index: 60;
+      direction: ltr;
+    }
+
+    .final-celebration.show {
+      display: block;
+      animation: screenFade 0.8s ease;
+    }
+
+    .final-hb {
+      font-family: 'Pacifico', cursive;
+      font-size: 38px;
+      color: #ff69b4;
+      text-shadow: 0 0 24px rgba(255, 105, 180, 0.55);
+      margin-bottom: 14px;
+    }
+
+    .final-byebye {
+      font-size: 20px;
+      letter-spacing: 3px;
+      color: #ffd1e8;
+      font-weight: 700;
+      text-transform: lowercase;
+    }
+
+    .flying-final-item {
+      position: fixed;
+      bottom: -60px;
+      font-size: 28px;
+      pointer-events: none;
+      z-index: 55;
+      animation: riseUp var(--dur, 5s) linear infinite;
+    }
+
+    @keyframes riseUp {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg);
+        opacity: 0.95;
+      }
+      100% {
+        transform: translateY(-115vh) translateX(var(--drift, 25px)) rotate(18deg);
+        opacity: 0.85;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. شاشة الباسورد -->
+  <section id="screen-password" class="screen active">
+    <div class="pass-wrapper">
+      <span class="deco tl">🦋</span>
+      <span class="deco tr">✦</span>
+      <span class="deco bl">🩷</span>
+      <span class="deco br">🦋</span>
+
+      <div class="jagged-paper">
+        <div class="little-surprise">A LITTLE SURPRISE</div>
+        <div class="for-rana">for Rana</div>
+
+        <input
+          id="password-input"
+          class="pass-input"
+          type="password"
+          inputmode="numeric"
+          placeholder="password"
+          autocomplete="off"
+        />
+        <button id="open-btn" class="open-btn" type="button">OPEN</button>
+        <div id="pass-error" class="error-msg"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. شاشة الكويز -->
+  <section id="screen-quiz" class="screen">
+    <div class="quiz-card">
+      <div class="quiz-title-en">Quick Quiz for Rana</div>
+      <div class="quiz-sub">جاوب صح عشان تعرف تعدي</div>
+
+      <div class="quiz-q">بتحبي مين أكتر؟</div>
+
+      <button class="option-btn" type="button" onclick="chooseOption('indomie')">
+        <span>الإندومي</span>
+        <span>🍜</span>
+      </button>
+
+      <button class="option-btn" type="button" onclick="chooseOption('youssef')">
+        <span>يوسف</span>
+        <span>🤍</span>
+      </button>
+
+      <div id="quiz-alert" class="quiz-alert">😡 مش هنكمل عيد الميلاد 😡</div>
+    </div>
+  </section>
+
+  <!-- 3. شاشة الـ 17 بالونة -->
+  <section id="screen-balloons" class="screen balloons-screen">
+    <div class="creative-heading">
+      <h2>17 بالونة على قد سنك الحلو ✨</h2>
+      <p id="balloon-progress">فرقعيهم واحدة واحدة لحد البالونة رقم 17 (المتبقي: 17)</p>
+    </div>
+
+    <div class="balloon-stage">
+      <div id="current-balloon" class="balloon-item" onclick="popBalloon()">
+        <div id="balloon-num" class="balloon-body">1</div>
+        <div class="balloon-string"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. شاشة 1/1 اليوم هو يومك -->
+  <section id="screen-day11" class="screen">
+    <div class="day-card-wrap">
+      <div class="top-teary">🥹🥹</div>
+      <div class="day-card">
+        <div class="twin-balloons">
+          <div class="mini-balloon-col">
+            <div class="mini-balloon blue">1</div>
+            <div class="mini-string"></div>
+          </div>
+          <div class="mini-balloon-col">
+            <div class="mini-balloon coral">1</div>
+            <div class="mini-string"></div>
+          </div>
+        </div>
+
+        <div class="day-title">اليوم هو يومك 🥳</div>
+        <button class="continue-btn" type="button" onclick="goToScreen('screen-letter')">متابعة</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. شاشة صورتها والتهنئة -->
+  <section id="screen-letter" class="screen">
+    <div class="letter-card">
+      <div class="rana-photo-frame">
+        <img src="rana.jpg" alt="Rana" />
+      </div>
+
+      <div class="birthday-message">
+        كل سنه وانتِ طيبه يا رنا اول مره اقولك. كل سنه وانتِ طيبه فحبيت. تكون مميزه علي قد ما انتي مميزه عندي ويارب تحققي كل ال بتتمنيه وعقبال ال 100 واقولك كل سنه وانتِ طيبه بردو 🙃
+      </div>
+
+      <button class="next-pink-btn" type="button" onclick="goToScreen('screen-ourpage')">كمّلي لصفحتنا ❤️</button>
+    </div>
+  </section>
+
+  <!-- 6. الصفحة الخاصة بيكم -->
+  <section id="screen-ourpage" class="screen">
+    <div class="our-page-wrap">
+
+      <!-- العداد -->
+      <div class="counter-box">
+        <h3>من يوم ما بدأت حكايتنا ❤️</h3>
+        <div class="counter-date">2024 / 06 / 03</div>
+
+        <div class="counter-grid">
+          <div class="time-cell">
+            <div id="c-days" class="time-num">0</div>
+            <div class="time-label">يوم</div>
+          </div>
+          <div class="time-cell">
+            <div id="c-hours" class="time-num">0</div>
+            <div class="time-label">ساعة</div>
+          </div>
+          <div class="time-cell">
+            <div id="c-mins" class="time-num">0</div>
+            <div class="time-label">دقيقة</div>
+          </div>
+          <div class="time-cell">
+            <div id="c-secs" class="time-num">0</div>
+            <div class="time-label">ثانية</div>
+          </div>
+        </div>
+
+        <div class="counter-footer">وكل ثانية معاكي بتفرق ❤️ ♾️</div>
+      </div>
+
+      <!-- كارت البيتزا -->
+      <div class="pizza-section">
+        <div id="pizza-closed" class="pizza-card-closed" onclick="openPizzaCard()" title="افتح الكارت">
+          ⭐
+        </div>
+
+        <div id="pizza-revealed" class="pizza-revealed">
+          <img src="pizza.jpg" alt="Pizza" />
+          <div class="pizza-caption">احلي بيتزا شوفها ديه بالمناسبه 😏</div>
+        </div>
+      </div>
+
+      <!-- ألبوم ببجي -->
+      <div class="memories-album">
+        <div class="album-emoji-title">😍😍</div>
+        <div class="polaroid-stack">
+          <div class="polaroid"><img src="memory-1.jpg" alt="Memory 1" /></div>
+          <div class="polaroid"><img src="memory-2.jpg" alt="Memory 2" /></div>
+          <div class="polaroid"><img src="memory-3.jpg" alt="Memory 3" /></div>
+          <div class="polaroid"><img src="memory-5.jpg" alt="Memory 5" /></div>
+          <div class="polaroid"><img src="memory-6.jpg" alt="Memory 6" /></div>
+        </div>
+      </div>
+
+      <!-- نوتة صورة يوسف وهو طفل -->
+      <div class="note-card">
+        <div class="red-pin"></div>
+        <div class="note-photo-box">
+          <img src="youssef.jpg" alt="Youssef" />
+        </div>
+        <div class="note-text">يوسف ال بيبقا مع رنا هو الطفل ده مش الكبير</div>
+      </div>
+
+      <button class="next-pink-btn" type="button" onclick="goToScreen('screen-cake')">يلا نطفي شمعة الـ 17 🎂</button>
+    </div>
+  </section>
+
+  <!-- 7. شاشة التورتة والخاتمة -->
+  <section id="screen-cake" class="screen">
+    <div id="cake-interactive" class="cake-box">
+      <div class="cake-instruction">دوسي على التورتة عشان تطفي الشمع وتطفي النور 🕯️</div>
+
+      <div class="cake-visual" onclick="blowCandle()">
+        <div id="candles-row" class="candles-row">
+          <div class="candle"><span class="flame"></span></div>
+          <div class="candle num17">17</div>
+          <div class="candle"><span class="flame"></span></div>
+        </div>
+        <div class="cake-tier-top"></div>
+        <div class="cake-tier-bottom"></div>
+      </div>
+    </div>
+
+    <div id="final-celebration" class="final-celebration">
+      <div class="final-hb">Happy birthday 🎈🎂</div>
+      <div class="final-byebye">bye bye</div>
+    </div>
+  </section>
+
+  <script>
+    const CORRECT_PASS = '112010';
+    const TOTAL_BALLOONS = 17;
+    let currentBalloon = 1;
+    let counterInterval = null;
+    let finalFlyingInterval = null;
+
+    function goToScreen(id) {
+      document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+      const target = document.getElementById(id);
+      if (target) {
+        target.classList.add('active');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (id === 'screen-ourpage') {
+        startRelationshipCounter();
+      }
+    }
+
+    document.getElementById('open-btn').addEventListener('click', checkPassword);
+    document.getElementById('password-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') checkPassword();
+    });
+
+    function checkPassword() {
+      const val = document.getElementById('password-input').value.trim();
+      const errEl = document.getElementById('pass-error');
+      if (val === CORRECT_PASS) {
+        errEl.textContent = '';
+        spawnBurst(window.innerWidth / 2, window.innerHeight / 2, ['🩷', '🦋', '✨']);
+        goToScreen('screen-quiz');
+      } else {
+        errEl.textContent = 'الباسورد غلط، جربي تاني';
+      }
+    }
+
+    function chooseOption(choice) {
+      const alertBox = document.getElementById('quiz-alert');
+      if (choice === 'indomie') {
+        alertBox.classList.add('show');
+      } else {
+        alertBox.classList.remove('show');
+        currentBalloon = 1;
+        updateBalloonUI();
+        spawnBurst(window.innerWidth / 2, window.innerHeight / 2, ['🩷', '🦋', '🎈']);
+        goToScreen('screen-balloons');
+      }
+    }
+
+    function updateBalloonUI() {
+      document.getElementById('balloon-num').textContent = currentBalloon;
+      const left = TOTAL_BALLOONS - currentBalloon + 1;
+      document.getElementById('balloon-progress').textContent =
+        `فرقعيهم واحدة واحدة لحد البالونة رقم 17 (المتبقي: ${left})`;
+    }
+
+    function popBalloon() {
+      const rect = document.getElementById('current-balloon').getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+
+      spawnBurst(cx, cy, ['🦋', '🩷', '💖', '✨']);
+
+      if (currentBalloon < TOTAL_BALLOONS) {
+        currentBalloon += 1;
+        updateBalloonUI();
+      } else {
+        setTimeout(() => {
+          goToScreen('screen-day11');
+        }, 420);
+      }
+    }
+
+    function spawnBurst(x, y, emojis) {
+      const count = 16;
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('span');
+        el.className = 'pop-particle';
+        el.textContent = emojis[i % emojis.length];
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const dist = 70 + Math.random() * 110;
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        el.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+        el.style.setProperty('--dy', `${Math.sin(angle) * dist - 20}px`);
+        el.style.setProperty('--rot', `${(Math.random() - 0.5) * 140}deg`);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1300);
+      }
+    }
+
+    function getTargetBirthdayDate() {
+      const now = new Date();
+      const candidateThisYear = new Date(now.getFullYear(), 0, 1, 0, 0, 0);
+      if (now >= candidateThisYear) {
+        return candidateThisYear;
+      }
+      return new Date(now.getFullYear() - 1, 0, 1, 0, 0, 0);
+    }
+
+    function startRelationshipCounter() {
+      if (counterInterval) clearInterval(counterInterval);
+      const startDate = new Date(2024, 5, 3, 0, 0, 0);
+      const endReference = getTargetBirthdayDate();
+      const offsetFromNow = endReference.getTime() - Date.now();
+
+      function tick() {
+        const effectiveNow = Date.now() + offsetFromNow;
+        let diff = Math.max(0, Math.floor((effectiveNow - startDate.getTime()) / 1000));
+
+        const days = Math.floor(diff / 86400);
+        diff %= 86400;
+        const hours = Math.floor(diff / 3600);
+        diff %= 3600;
+        const mins = Math.floor(diff / 60);
+        const secs = diff % 60;
+
+        document.getElementById('c-days').textContent = days;
+        document.getElementById('c-hours').textContent = hours;
+        document.getElementById('c-mins').textContent = mins;
+        document.getElementById('c-secs').textContent = secs;
+      }
+
+      tick();
+      counterInterval = setInterval(tick, 1000);
+    }
+
+    function openPizzaCard() {
+      document.getElementById('pizza-closed').style.display = 'none';
+      document.getElementById('pizza-revealed').classList.add('show');
+    }
+
+    function blowCandle() {
+      document.getElementById('candles-row').classList.add('blown');
+      spawnBurst(window.innerWidth / 2, window.innerHeight / 2, ['💨', '✨', '🎂']);
+
+      setTimeout(() => {
+        document.body.classList.add('lights-off');
+        document.getElementById('cake-interactive').style.display = 'none';
+        document.getElementById('final-celebration').classList.add('show');
+        startFinalFlyingItems();
+      }, 650);
+    }
+
+    function startFinalFlyingItems() {
+      if (finalFlyingInterval) clearInterval(finalFlyingInterval);
+      const items = ['🎈', '🩷', '💖', '🎈', '❤️'];
+      finalFlyingInterval = setInterval(() => {
+        const el = document.createElement('span');
+        el.className = 'flying-final-item';
+        el.textContent = items[Math.floor(Math.random() * items.length)];
+        el.style.left = `${Math.random() * 92 + 4}%`;
+        el.style.setProperty('--dur', `${4.2 + Math.random() * 2.5}s`);
+        el.style.setProperty('--drift', `${(Math.random() - 0.5) * 70}px`);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 7000);
+      }, 360);
+    }
+  </script>
+</body>
+</html>
